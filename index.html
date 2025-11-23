@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI英语学习中心</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding-bottom: 50px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-tab.active {
+            background: rgba(255,255,255,0.9);
+            color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .nav-tab:hover {
+            transform: translateY(-2px);
+        }
+        
+        .content-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 学习模块样式 */
+        .word-card {
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .word-card h2 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        
+        .word-card p {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .word-card .pronunciation {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .word-card .difficulty-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .difficulty-easy { background: #4CAF50; }
+        .difficulty-medium { background: #FF9800; }
+        .difficulty-hard { background: #F44336; }
+        
+        .learning-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            margin: 0 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            transition: width 0.5s;
+            border-radius: 4px;
+        }
+        
+        /* 单词库样式 */
+        .word-bank {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .word-item {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s;
+        }
+        
+        .word-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .word-item h3 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .word-item .srs-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        /* AI对话样式 */
+        .chat-container {
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+        
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+        
+        .message.ai {
+            background: white;
+            border: 1px solid #ddd;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #ddd;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        
+        /* 复习测试样式 */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        
+        .quiz-option:hover {
+            border-color: #667eea;
+            background: #f5f5ff;
+        }
+        
+        .quiz-option.correct {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+        }
+        
+        .quiz-option.incorrect {
+            border-color: #F44336;
+            background: #ffebee;
+        }
+        
+        /* 小说生成样式 */
+        .story-container {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 10px;
+            line-height: 1.8;
+            font-size: 16px;
+            border: 1px solid #eee;
+        }
+        
+        .story-container .highlight-word {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #856404;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .story-container .highlight-word:hover::after {
+            content: attr(data-meaning);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+        
+        /* 设置面板 */
+        .settings-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .setting-group {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .setting-group h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .import-area {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            resize: vertical;
+        }
+        
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-tabs {
+                gap: 5px;
+            }
+            
+            .nav-tab {
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+            
+            .word-card h2 {
+                font-size: 2em;
+            }
+            
+            .word-bank {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-brain"></i> AI英语学习中心</h1>
+            <p>智能学习 · 个性化复习 · AI对话练习</p>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-section="learning">分组学习</button>
+            <button class="nav-tab" data-section="review">智能复习</button>
+            <button class="nav-tab" data-section="wordbank">单词库</button>
+            <button class="nav-tab" data-section="ai-chat">AI对话</button>
+            <button class="nav-tab" data-section="ai-story">AI小说</button>
+            <button class="nav-tab" data-section="settings">设置</button>
+        </div>
+        
+        <!-- 分组学习 -->
+        <div id="learning" class="content-section active">
+            <h2><i class="fas fa-graduation-cap"></i> 分组学习</h2>
+            <div id="learning-container">
+                <div class="learning-progress">
+                    <span>今日进度</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="daily-progress" style="width: 0%"></div>
+                    </div>
+                    <span id="progress-text">0/10</span>
+                </div>
+                <div id="word-card-container"></div>
+                <button id="next-group-btn" style="display: none;" class="nav-tab">
+                    <i class="fas fa-arrow-right"></i> 下一组
+                </button>
+            </div>
+        </div>
+        
+        <!-- 智能复习 -->
+        <div id="review" class="content-section">
+            <h2><i class="fas fa-redo"></i> 智能复习</h2>
+            <div id="review-container">
+                <p>今天需要复习 <strong id="review-count">0</strong> 个单词</p>
+                <button id="start-review-btn" class="nav-tab">
+                    <i class="fas fa-play"></i> 开始复习
+                </button>
+                <div id="review-quiz" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <!-- 单词库 -->
+        <div id="wordbank" class="content-section">
+            <h2><i class="fas fa-book"></i> 我的单词库</h2>
+            <div style="margin-bottom: 20px;">
+                <select id="category-filter">
+                    <option value="">所有分类</option>
+                    <option value="business">商务</option>
+                    <option value="travel">旅游</option>
+                    <option value="daily">日常</option>
+                    <option value="academic">学术</option>
+                </select>
+                <input type="text" id="search-word" placeholder="搜索单词..." style="margin-left: 10px; padding: 8px; border-radius: 5px; border: 1px solid #ddd;">
+            </div>
+            <div id="word-bank-list" class="word-bank"></div>
+        </div>
+        
+        <!-- AI对话 -->
+        <div id="ai-chat" class="content-section">
+            <h2><i class="fas fa-robot"></i> AI对话练习</h2>
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-input">
+                    <input type="text" id="chat-input" placeholder="输入消息...">
+                    <button id="send-chat" class="nav-tab"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI小说 -->
+        <div id="ai-story" class="content-section">
+            <h2><i class="fas fa-book-open"></i> AI生成故事</h2>
+            <button id="generate-story-btn" class="nav-tab">
+                <i class="fas fa-magic"></i> 生成今日故事
+            </button>
+            <div id="story-container" class="story-container" style="display: none; margin-top: 20px;"></div>
+        </div>
+        
+        <!-- 设置 -->
+        <div id="settings" class="content-section">
+            <h2><i class="fas fa-cog"></i> 设置</h2>
+            <div class="settings-panel">
+                <div class="setting-group">
+                    <h3><i class="fas fa-file-import"></i> 导入单词本</h3>
+                    <p>支持格式：单词,音标,释义,分类,难度</p>
+                    <textarea id="import-data" class="import-area" placeholder="例如：
+hello,həˈləʊ,你好,daily,easy
+world,wɜːrld,世界,daily,easy"></textarea>
+                    <button id="import-btn" class="nav-tab" style="margin-top: 10px;">导入</button>
+                </div>
+                <div class="setting-group">
+                    <h3><i class="fas fa-bell"></i> 复习提醒</h3>
+                    <label><input type="checkbox" id="notification-enabled" checked> 启用提醒</label><br>
+                    <label>提醒时间：<input type="time" id="reminder-time" value="20:00"></label>
+                </div>
+                <div class="setting-group">
+                    <h3><i class="fas fa-chart-line"></i> 学习统计</h3>
+                    <p>已学习单词：<span id="stats-learned">0</span></p>
+                    <p>已掌握单词：<span id="stats-mastered">0</span></p>
+                    <p>今日学习：<span id="stats-today">0</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+</body>
+<script src="main.js"></script>
+</html>
